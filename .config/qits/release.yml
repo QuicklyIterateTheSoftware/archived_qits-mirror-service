@@ -1,10 +1,16 @@
-# The old release-request:/release: slots were removed in qits-3756 because qits-release never ran
-# them. What they did that qits-release does not yet do is tracked in qits-3883: the own-mirror
-# bypass (QITS_MAVEN_CENTRAL_URL="" so the mirror does not build through itself), the 3600s QA
-# timeout, and the previous release's layer cache.
+# Built by qits-release from the `build:` map below (qits-3883): `central: direct` is the own-mirror
+# bypass (QITS_MAVEN_CENTRAL_URL="" so the mirror does not build through itself), the layer cache
+# is the platform's, and the default 3600s build limit is the old QA timeout. The sbom stage is
+# exported into .sbom/.
 archetype: java-service
 artifacts:
-  - { type: docker, name: qits/qits-mirror, sbom: .sbom/sbom.json }
+  - type: docker
+    name: qits/qits-mirror
+    sbom: .sbom/sbom.json
+    build:
+      dockerfile: docker/Dockerfile
+      sbom-target: sbom
+      central: direct
 # The provider golden masters (ticket qits-1149): the platform packages `golden-masters/` as
 # `eu.wohlben.qits:qits-mirror-golden-masters` and `@qits/mirror-golden-masters`, each published
 # only when its content changed. `contracts/GoldenMasterRecordingTest` records them.
