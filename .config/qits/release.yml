@@ -1,7 +1,7 @@
-# Built by qits-release from the `build:` map below (qits-3883): `central: direct` is the own-mirror
-# bypass (QITS_MAVEN_CENTRAL_URL="" so the mirror does not build through itself), the layer cache
-# is the platform's, and the default 3600s build limit is the old QA timeout. The sbom stage is
-# exported into .sbom/.
+# Built by qits-release from the `build:` map below (qits-3883). Maven resolves through the node
+# mirror the runner injects: the build machine has no direct egress to Maven Central. The layer
+# cache is the platform's, and the default 3600s build limit is the old QA timeout. The sbom
+# stage is exported into .sbom/.
 archetype: java-service
 artifacts:
   - type: docker
@@ -10,7 +10,6 @@ artifacts:
     build:
       dockerfile: docker/Dockerfile
       sbom-target: sbom
-      central: direct
 # The provider golden masters (ticket qits-1149): the platform packages `golden-masters/` as
 # `eu.wohlben.qits:qits-mirror-golden-masters` and `@qits/mirror-golden-masters`, each published
 # only when its content changed. `contracts/GoldenMasterRecordingTest` records them.
