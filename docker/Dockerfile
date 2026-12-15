@@ -116,6 +116,9 @@ ARG QITS_MAVEN_CENTRAL_URL
 # recipe passes a literal empty string for the same reason.
 ARG QITS_MAVEN_CENTRAL_URL=
 ENV QITS_MAVEN_CENTRAL_URL=$QITS_MAVEN_CENTRAL_URL
+# The RUN below must not give this value a default: `${QITS_MAVEN_CENTRAL_URL:-<mirror>}` turned the
+# release's empty `central: direct` into the mirror, which answered 401 (qits-3955). An empty URL is
+# also skipped in the credential host check, which would otherwise clear the registry credential.
 #
 # --- and how Maven authenticates ------------------------------------------------------------------
 # The hosted registry answers 401 anonymously, so every build that resolves through it needs a
@@ -147,8 +150,8 @@ RUN --mount=type=secret,id=qits-client-id \
     export QITS_MAVEN_AUTH_USR="$(cat /run/secrets/qits-client-id 2>/dev/null || true)"; \
     export QITS_MAVEN_AUTH_PSW="$(cat /run/secrets/qits-client-secret 2>/dev/null || true)"; \
     export QITS_MAVEN_REPOSITORY_URL="${QITS_MAVEN_REPOSITORY_URL:-https://registry.qits.$QITS_DOMAIN/artifacts/maven/maven}"; \
-    export QITS_MAVEN_CENTRAL_URL="${QITS_MAVEN_CENTRAL_URL:-https://mirror.qits.$QITS_DOMAIN/mirror/maven/central}"; \
     for url in "$QITS_MAVEN_REPOSITORY_URL" "$QITS_MAVEN_CENTRAL_URL"; do \
+      [ -n "$url" ] || continue; \
       host=; \
       case "$url" in https://*) host=${url#https://}; host=${host%%/*}; host=${host%:[0-9]*} ;; esac; \
       case "$host" in \
