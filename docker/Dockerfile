@@ -114,6 +114,9 @@ ARG QITS_MAVEN_CENTRAL_URL
 # `.qits-maven-settings.xml` activates its central-proxy profile only on a non-empty value, so a
 # bootstrap or hand build that passes nothing resolves exactly as it always did, and the release
 # recipe passes a literal empty string for the same reason.
+# The RUN below keeps it as given: it is NOT defaulted to mirror.qits.$QITS_DOMAIN there, which
+# would route this build through its own public route (qits-3883). An empty value is skipped by the
+# credential guard, so it never strips the hosted registry's credential.
 ARG QITS_MAVEN_CENTRAL_URL=
 ENV QITS_MAVEN_CENTRAL_URL=$QITS_MAVEN_CENTRAL_URL
 #
@@ -147,8 +150,8 @@ RUN --mount=type=secret,id=qits-client-id \
     export QITS_MAVEN_AUTH_USR="$(cat /run/secrets/qits-client-id 2>/dev/null || true)"; \
     export QITS_MAVEN_AUTH_PSW="$(cat /run/secrets/qits-client-secret 2>/dev/null || true)"; \
     export QITS_MAVEN_REPOSITORY_URL="${QITS_MAVEN_REPOSITORY_URL:-https://registry.qits.$QITS_DOMAIN/artifacts/maven/maven}"; \
-    export QITS_MAVEN_CENTRAL_URL="${QITS_MAVEN_CENTRAL_URL:-https://mirror.qits.$QITS_DOMAIN/mirror/maven/central}"; \
     for url in "$QITS_MAVEN_REPOSITORY_URL" "$QITS_MAVEN_CENTRAL_URL"; do \
+      [ -n "$url" ] || continue; \
       host=; \
       case "$url" in https://*) host=${url#https://}; host=${host%%/*}; host=${host%:[0-9]*} ;; esac; \
       case "$host" in \
