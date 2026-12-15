@@ -25,11 +25,11 @@
 #
 # A MIRROR MUST NOT BUILD THROUGH ITSELF. Every registry address in this file is qits-artifacts' —
 # the Maven repository above, and the two FROM lines below — so this service's first deploy, and
-# every later one, is independent of whether this service is up. Maven Central is dialled directly
-# (QITS_MAVEN_CENTRAL_URL stays empty, below) for the same reason: this service IS the Central cache,
-# so a deployment being replaced must not be asked to proxy its own replacement's build. Do not
-# repoint either address at this deployment's own published port when the cutover moves the
-# third-party namespaces here.
+# every later one, is independent of whether this service is up. Do not repoint them at this
+# deployment's own published port when the cutover moves the third-party namespaces here.
+# Maven Central is reached the way every build reaches it: through the node mirror the runner
+# injects as QITS_MAVEN_CENTRAL_URL. Build machines have no direct egress to Maven Central; only a
+# cold bootstrap, where no mirror exists yet, leaves the value empty and resolves directly.
 #
 # --- this image does NOT run with an empty environment, and that is not a packaging bug ------------
 # `docker run --rm qits/platform-mirror:latest` dies before the HTTP listener, at Flyway, because
@@ -108,12 +108,10 @@ ARG QITS_MAVEN_REPOSITORY_URL
 ARG QITS_MAVEN_CENTRAL_URL
 #
 # --- and where Maven Central is mirrored, when it is ----------------------------------------------
-# A MIRROR MUST NOT BUILD THROUGH ITSELF (see the header): this service IS the Central cache, so
-# unlike every other repository's Dockerfile this one does NOT derive QITS_MAVEN_CENTRAL_URL from
-# QITS_DOMAIN. It stays its own ARG, EMPTY by default, which means direct Maven Central.
-# `.qits-maven-settings.xml` activates its central-proxy profile only on a non-empty value, so a
-# bootstrap or hand build that passes nothing resolves exactly as it always did, and the release
-# recipe passes a literal empty string for the same reason.
+# QITS_MAVEN_CENTRAL_URL is its own ARG, empty by default. A release build always gets the node
+# mirror's address from the runner. Empty, meaning direct Maven Central, is for a cold bootstrap
+# only: build machines have no direct egress. `.qits-maven-settings.xml` activates its
+# central-proxy profile only on a non-empty value.
 ARG QITS_MAVEN_CENTRAL_URL=
 ENV QITS_MAVEN_CENTRAL_URL=$QITS_MAVEN_CENTRAL_URL
 #
