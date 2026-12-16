@@ -1,6 +1,7 @@
 {
   "formatVersion": 1,
   "provider": "qits-mirror",
+  "publishesRecorded": true,
   "states": [
     {
       "name": "a cached maven artifact with published versions",

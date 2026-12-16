@@ -69,6 +69,13 @@ import org.junit.jupiter.api.Test;
  * committed {@code .json} no interaction produces any more. {@code -Dgolden.update=true} (or {@code
  * QITS_GOLDEN_UPDATE=true}) rewrites instead, and deletes such stale files; see {@link
  * GoldenFiles}.
+ *
+ * <p><b>The index says the events are recorded, and none are</b> (qits-3410): {@code
+ * "publishesRecorded": true} at the top tells a userflow trace that an operation without a {@code
+ * "publishes"} list published nothing, rather than leaving it to report "not recorded".
+ * qits-mirror has no event bus at all — {@code qits-eventstream} is not on its classpath — so no
+ * operation can publish and no list is ever written. A mirror that starts publishing wires the
+ * kit's {@code PublishedEvents} here, as qits-deployments-service does.
  */
 @QuarkusTest
 @TestProfile(ContractProfile.class)
@@ -372,6 +379,7 @@ class GoldenMasterRecordingTest {
     ObjectNode index = JsonNodeFactory.instance.objectNode();
     index.put("formatVersion", FORMAT_VERSION);
     index.put("provider", PROVIDER);
+    index.put("publishesRecorded", true);
     ArrayNode stateArray = index.putArray("states");
     indexStates.forEach(
         (slug, state) -> {
