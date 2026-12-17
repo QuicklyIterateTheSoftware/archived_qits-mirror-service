@@ -32,14 +32,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * pins that jar as a test dependency, and qits-maintenance bumps the pin when the consumer releases
  * a changed pact. {@link ClasspathPactLoader} finds them all.
  *
- * <p><b>One consumer pins a pact</b> (qits-1149): qits-maintenance-service ({@code
- * eu.wohlben.qits:qits-maintenance-service-pacts-qits-mirror-service}, test-scoped in the pom) —
- * its ScanService reading a cached maven artifact's {@code maven-metadata.xml} and an npm
- * packument, each with versions and absent upstream. So this class carries no {@code
- * @IgnoreNoPactsToVerify} and {@link ClasspathPactLoader#REQUIRED} is true: a classpath that lost
- * the pin fails rather than verifying nothing. A new consumer's jar is pinned beside it, and any
- * state its pact names that {@link ProviderStates} does not answer is added there with its golden
- * master.
+ * <p><b>Pinned consumers</b> (qits-1149): qits-orchestrator-service, qits-landing-app, and
+ * qits-mirror-node-daemon (test-scoped in the pom; the retired Java qits-maintenance-service pact
+ * was dropped in qits-4039). So this class carries no {@code @IgnoreNoPactsToVerify} and
+ * {@link ClasspathPactLoader#REQUIRED} is true: a classpath that lost its pins fails rather than
+ * verifying nothing. A new consumer's jar is pinned beside them, and any state its pact names that
+ * {@link ProviderStates} does not answer is added there with its golden master.
  *
  * <p>Each interaction runs against this {@code @QuarkusTest} application over real HTTP, as {@code
  * qits:system}: the listings and the caches are open and answer anyone the same, and the sweep door

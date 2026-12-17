@@ -31,7 +31,7 @@ import java.util.stream.Stream;
  * <p>It asks the class loader for every {@code pacts/} directory, then lists each one: a {@code
  * jar:} URL by walking the jar's entries, a {@code file:} URL by listing the directory.
  *
- * <p><b>Finding nothing is an error.</b> qits-maintenance-service pins its pact (qits-1149), so
+ * <p><b>Finding nothing is an error.</b> Consumers pin their pacts (qits-1149), so
  * {@link #REQUIRED} is true and {@code ConsumerPactVerificationTest} carries no {@code
  * @IgnoreNoPactsToVerify}: a provider whose pinned pacts vanished has lost its dependency, and a
  * green run would claim the opposite.
