@@ -20,14 +20,14 @@
          schema, a seeder, and a read-only admin API at /mirror/api. A parent pom over one child
          would be ceremony.
 
-         qits-auth-core arrives with the admin API's FIRST WRITE and changes nothing about the
-         pulls. Nothing publishes to this service, so it still enforces no machine token on the wire,
-         and a cache that authenticated its readers would be a cache nothing could read: pulls are
-         anonymous on qits-net exactly as they were. What is guarded is one route — the invalidate
-         door, DELETE /mirror/api/repositories/{repository}/entries — because an operator evicting a
-         cached entry is a write, and the sentence that used to stand here ("the admin API adds
-         nothing to defend, because it has no write") stopped being true the day that route landed.
-         See the qits.auth-core.version property below. -->
+         EVERY PULL CARRIES A CREDENTIAL. Since the edge retired (qits-3261) the service checks every
+         request itself, on 443 and on 8080: qits-ingress-core's gate (qits.ingress-core.version
+         below) admits a request only with a platform credential — a qits-platform JWT, a qits_tok_
+         token, or an idp client id and secret — and answers 401 to anything else but
+         /mirror/q/health/*. The wire protocols are pulled through that gate like every other path
+         (README, "Direct ingress"). qits-auth-core is the second layer and guards one route by
+         role: the invalidate door, DELETE /mirror/api/repositories/{repository}/entries, because an
+         operator evicting a cached entry is a write. See the qits.auth-core.version property below. -->
     <groupId>eu.wohlben.qits</groupId>
     <artifactId>qits-platform-mirror</artifactId>
     <version>2026.1216.170055</version>
@@ -59,11 +59,12 @@
              into an identity, @RolesAllowed making the decision — rather than a header check written
              here.
 
-             THE PULLS STAY ANONYMOUS, which is the property this must not cost. Nothing is added to
-             quarkus.http.auth.permission.*, so no path policy exists; the three wire protocols are
-             raw Vert.x routes that no security annotation can reach, and the two listings keep no
-             annotation of their own. Only the DELETE is guarded. A cache that authenticated its
-             readers would be a cache nothing could read, and that is still true.
+             THIS LIBRARY DECIDES ROLES, NOT WHO MAY PULL. Every request has already passed the
+             ingress gate with a platform credential (qits-ingress-core, below) before a route runs.
+             Nothing is added to quarkus.http.auth.permission.*, so no path policy exists; the wire
+             protocols are raw Vert.x routes that no security annotation can reach, and the two
+             listings keep no annotation of their own. Any valid credential may pull or list; only
+             the DELETE asks for a role.
 
              Same pin as qits-db-core and qits-arch-rules above — one release of
              libs/qits-integrations-quarkus publishes all three, and the three move together. -->

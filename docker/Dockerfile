@@ -61,7 +61,8 @@
 # THE PUBLISHED HOST PORT IS NOT OPTIONAL FOR THIS SERVICE, unlike its siblings. Its clients are not
 # on qits-net: dockerd resolves no qits-net name, so a `registry-mirrors` entry has to be a host
 # address, and `/v2` behind the gateway is already qits-artifacts' entry. The loopback bind is
-# deliberate — this is an unauthenticated cache and nothing outside the host should reach it.
+# deliberate: nothing outside the host should reach a local run. On the platform the service checks
+# every request itself and answers 401 without a platform credential (README, "Direct ingress").
 #
 # --- stage `build`: native-compile ----------------------------------------------------------------
 # The builder JDK MUST be 25: native-image cannot read bytecode newer than its own JDK, and this

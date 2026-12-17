@@ -310,7 +310,8 @@ nothing. **In dev mode the door needs a bearer**: the `%dev` dev user goes with 
 and the gate keeps the OIDC tenant off in `quarkus:dev`, so the DELETE answers 401 there
 until the tenant is pointed at an idp (`qits.auth.machine.required=true`); call it with a
 token, e.g. `curl -X DELETE -H "Authorization: Bearer $(qits-token qits-platform)" ...`. The
-wire protocols and the listings stay anonymous either way.
+wire protocols and the listings need no role. In `%dev` and `%test` the ingress gate is off, so
+they also need no credential there; on the platform every request needs one (see "Direct ingress").
 
 Needs `eu.wohlben.qits:qits-blobstore` and `qits-registries-{common,npm,maven,oci,go}`
 installed locally (`./mvnw install` in `components/qits-registries/qits-registries-javalib`,
@@ -517,8 +518,12 @@ credential form its code sends, and each read ends in real bytes from a wire rou
 | The landing app | a person's JWT from the landing origin | `/mirror/api/repositories`, `/mirror/api/upstreams`, with CORS |
 | The deployer's probe | none | `/mirror/q/health/ready`; every other path is 401 |
 
-The platform host's dockerd (`registry-mirrors`) sends no credential, gets 401 and falls back to
-Docker Hub, as it has since `tls: wildcard` went live (2026.1207.110029).
+**No puller is anonymous.** Every pull carries one of the credentials above, and the service
+checks it on every request. dockerd sends no credential to a `registry-mirrors` entry, so a daemon
+that still names `mirror.qits.<domain>` there gets 401 and pulls Docker Hub directly; the bootstrap
+no longer advises that entry, and its preflight notes one that remains. Per-node image caching is
+qits-mirror-node's, which authenticates with its target's idp client. Checked live on 2026-12-17
+(qits-3700): no 401 from any client except a deliberate test probe.
 
 **Port 443 as uid 1001.** Docker sets `net.ipv4.ip_unprivileged_port_start=0` in every container
 with its own network namespace (Docker 20.10 and later; swarm tasks included), so the image needs no
