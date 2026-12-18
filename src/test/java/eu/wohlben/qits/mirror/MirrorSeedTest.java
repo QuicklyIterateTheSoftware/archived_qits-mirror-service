@@ -107,6 +107,10 @@ class MirrorSeedTest {
     assertNotNull(maven, "the central cache root must exist after a seed");
     assertEquals(MavenProxyProfile.KEY, maven.type);
 
+    ArtifactRepository google = repositories.findById(MirrorRepositorySeeder.GOOGLE_MAVEN_CACHE);
+    assertNotNull(google, "the google maven cache root must exist after a seed");
+    assertEquals(MavenProxyProfile.KEY, google.type);
+
     ArtifactRepository go = repositories.findById(MirrorRepositorySeeder.GO_CACHE);
     assertNotNull(go, "the golang cache root must exist after a seed");
     assertEquals(GoProxyProfile.KEY, go.type);

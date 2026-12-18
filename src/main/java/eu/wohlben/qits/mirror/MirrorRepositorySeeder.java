@@ -10,8 +10,8 @@ import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.inject.Inject;
 
 /**
- * Idempotently ensures the cache roots exist: the npm cache ({@code npmjs}), the maven cache ({@code
- * central}), the Go module cache ({@code golang}), and the three OCI mirror namespaces with the upstream each of them fronts ({@code hub},
+ * Idempotently ensures the cache roots exist: the npm cache ({@code npmjs}), the maven caches ({@code
+ * central}, {@code google}), the Go module cache ({@code golang}), and the three OCI mirror namespaces with the upstream each of them fronts ({@code hub},
  * {@code quay}, {@code redhat}).
  *
  * <p><b>Only cache types.</b> This is the whole difference from {@code ArtifactsRepositorySeeder},
@@ -52,6 +52,16 @@ public class MirrorRepositorySeeder {
   public static final String MAVEN_CACHE = "central";
 
   /**
+   * The pull-through cache of Google Maven (maven.google.com), at {@code /artifacts/maven/google/}
+   * and {@code /mirror/maven/google/}: the Android Gradle Plugin, AndroidX and the Play libraries
+   * are published only there. A second {@code MAVEN_PROXY} row, so it shares the maven-proxy
+   * eviction window ({@code qits.mirror.eviction.window} is keyed by type), and its own upstream
+   * comes from {@code qits.artifacts.maven.proxy.upstreams."google"} — the name here must match that
+   * key exactly, or the row silently falls back to Maven Central's upstream.
+   */
+  public static final String GOOGLE_MAVEN_CACHE = "google";
+
+  /**
    * The pull-through cache of proxy.golang.org, at {@code /artifacts/go/golang/} and {@code
    * /mirror/go/golang/}, which also passes the checksum database through to sum.golang.org
    * (qits-3107). Same argument as {@link #NPM_CACHE}: a Go build names it from environment alone.
@@ -66,6 +76,7 @@ public class MirrorRepositorySeeder {
   public void ensureDefaults() {
     repositoryService.ensure(NPM_CACHE, NpmProxyProfile.KEY);
     repositoryService.ensure(MAVEN_CACHE, MavenProxyProfile.KEY);
+    repositoryService.ensure(GOOGLE_MAVEN_CACHE, MavenProxyProfile.KEY);
     repositoryService.ensure(GO_CACHE, GoProxyProfile.KEY);
     mirrorUpstreams.ensureDefaults();
   }

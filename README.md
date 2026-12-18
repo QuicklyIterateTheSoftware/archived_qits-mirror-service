@@ -19,6 +19,7 @@ Four repository types, all of them caches:
 |---|---|---|---|
 | `NPM_PROXY` | `npmjs` | `registry.npmjs.org` | `/artifacts/npm/npmjs/…` and `/npm/npmjs/…` |
 | `MAVEN_PROXY` | `central` | `repo1.maven.org/maven2` | `/artifacts/maven/central/…` and `/mirror/maven/central/…` |
+| `MAVEN_PROXY` | `google` | `maven.google.com` (`qits.artifacts.maven.proxy.upstreams."google"`) | `/artifacts/maven/google/…` and `/mirror/maven/google/…` |
 | `GO_PROXY` | `golang` | `proxy.golang.org`, checksum database `sum.golang.org` | `/artifacts/go/golang/…` and `/mirror/go/golang/…` |
 | `OCI_MIRROR` | `hub`, `quay`, `redhat` | one `oci_mirror_upstream` row each | `/v2/<slug>/…` |
 
