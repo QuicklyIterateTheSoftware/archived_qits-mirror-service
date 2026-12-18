@@ -30,7 +30,7 @@
          operator evicting a cached entry is a write. See the qits.auth-core.version property below. -->
     <groupId>eu.wohlben.qits</groupId>
     <artifactId>qits-platform-mirror</artifactId>
-    <version>2026.1218.161940</version>
+    <version>2026.1218.200527</version>
     <packaging>quarkus</packaging>
     <name>qits-platform-mirror</name>
 
